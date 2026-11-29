@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Course;
 use App\Models\TimetableEntry;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class TimetableEntryController extends Controller
 {
@@ -74,6 +75,7 @@ public function index(Request $request)
     public function destroy(int $id)
     {
         $entry = TimetableEntry::findOrFail($id);
+        Gate::authorize('delete', $entry);
         $entry->delete();
 
         return redirect('/entries');
