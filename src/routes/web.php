@@ -19,6 +19,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/entries', [TimetableEntryController::class, 'store']);
     Route::delete('/entries/{id}', [TimetableEntryController::class, 'destroy']);
     Route::get('/courses', [CourseController::class, 'index']);
+    Route::get('/courses/{course}', [CourseController::class, 'show']);
+    Route::post('/courses/{course}/reviews', [CourseController::class, 'storeReview']);
+    Route::delete('/reviews/{review}', [CourseController::class, 'destroyReview']);
     Route::post('/logout', [AuthController::class, 'logout']);
 });
 Route::get('/register', [AuthController::class, 'showRegister']);
