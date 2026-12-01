@@ -30,6 +30,24 @@
         </div>
     @endif
 
+    <section class="mb-6 bg-white border border-slate-200 rounded-lg">
+        <div class="px-5 pt-4 pb-3 border-b border-slate-200">
+            <h2 class="text-base font-bold text-slate-800">最近のお知らせ（{{ \App\Models\Announcement::RECENT_DAYS }}日以内）</h2>
+        </div>
+        @if ($recentAnnouncements->isEmpty())
+            <p class="px-5 py-4 text-sm text-slate-600">最近のお知らせはありません。</p>
+        @else
+            <ul class="divide-y divide-slate-200 text-sm">
+                @foreach ($recentAnnouncements as $announcement)
+                    <li class="px-5 py-3">
+                        <a href="{{ url('/courses/' . $announcement->course_id) }}" class="font-medium text-blue-800 underline">【{{ $announcement->course->name }}】{{ $announcement->title }}</a>
+                        <span class="ml-2 text-xs text-slate-500">{{ $announcement->created_at->format('Y/m/d H:i') }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </section>
+
     <div class="grid gap-6 md:grid-cols-2">
     <section class="min-w-0 bg-white border border-slate-200 rounded-lg">
         <div class="px-5 pt-4 pb-3 border-b border-slate-200">

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Announcement;
 use App\Models\Course;
 use App\Models\TimetableEntry;
 use Illuminate\Http\Request;
@@ -27,9 +28,22 @@ public function index(Request $request)
             ->values();
 			$requiredClasses = collect();
 
+            // 最近のお知らせ：自分が承認済みの授業の、RECENT_DAYS 日以内のもの（新しい順）
+            $userId = $request->user()->id;
+            $recentAnnouncements = Announcement::with('course')
+                ->whereHas('course.timetableEntries', function ($query) use ($userId) {
+                    $query->where('user_id', $userId)
+                        ->where('status', 'approved');
+                })
+                ->where('created_at', '>=', now()->subDays(Announcement::RECENT_DAYS))
+                ->latest()
+                ->orderByDesc('id')
+                ->get();
+
             return view('timetable', [
                 'entries' => $entries,
                 'requiredClasses' => $requiredClasses,
+                'recentAnnouncements' => $recentAnnouncements,
             ]);
     }
 
