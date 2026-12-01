@@ -8,6 +8,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EntryApprovalController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\CreditController;
+use App\Http\Controllers\MaterialController;
 
 
 Route::get('/', function () {
@@ -29,11 +30,15 @@ Route::middleware('auth')->group(function () {
     Route::delete('/courses/{course}/favorite', [CourseController::class, 'unfavorite']);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/credits', [CreditController::class, 'index']);
+    // だれがダウンロードできるかは MaterialPolicy で決める（教務課と承認済みの学生）
+    Route::get('/materials/{material}/download', [MaterialController::class, 'download']);
     Route::middleware('can:decide-enrollments')->group(function () {
         Route::get('/admin/entries', [EntryApprovalController::class, 'index']);
         Route::post('/admin/entries/{entry}/approve', [EntryApprovalController::class, 'approve']);
         Route::post('/admin/entries/{entry}/reject', [EntryApprovalController::class, 'reject']);
         Route::post('/courses/{course}/announcements', [AnnouncementController::class, 'store']);
+        Route::post('/courses/{course}/materials', [MaterialController::class, 'store']);
+        Route::post('/materials/{material}/replace', [MaterialController::class, 'replace']);
     });
 });
 Route::get('/register', [AuthController::class, 'showRegister']);
