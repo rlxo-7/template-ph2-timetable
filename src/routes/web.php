@@ -7,6 +7,7 @@ use App\Http\Controllers\CourseController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EntryApprovalController;
 use App\Http\Controllers\AnnouncementController;
+use App\Http\Controllers\CreditController;
 
 
 Route::get('/', function () {
@@ -27,6 +28,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/courses/{course}/favorite', [CourseController::class, 'favorite']);
     Route::delete('/courses/{course}/favorite', [CourseController::class, 'unfavorite']);
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/credits', [CreditController::class, 'index']);
     Route::middleware('can:decide-enrollments')->group(function () {
         Route::get('/admin/entries', [EntryApprovalController::class, 'index']);
         Route::post('/admin/entries/{entry}/approve', [EntryApprovalController::class, 'approve']);
