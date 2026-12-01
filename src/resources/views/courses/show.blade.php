@@ -17,6 +17,23 @@
         <dd>{{ $course->room }}</dd>
     </dl>
 
+    <h2>タグ</h2>
+    <ul>
+        @foreach ($course->tags as $tag)
+            <li>{{ $tag->name }}</li>
+        @endforeach
+    </ul>
+
+
+    <h2>受講生</h2>
+    <p>受講者数: {{ $course->students->count() }}人</p>
+    <ul>
+        @foreach ($course->students as $student)
+            <li>{{ $student->name }}</li>
+        @endforeach
+    </ul>
+
+
     <h2>レビュー</h2>
     @forelse ($reviews as $review)
         <article>

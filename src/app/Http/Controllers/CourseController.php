@@ -13,6 +13,7 @@ class CourseController extends Controller
     {
         $validated = $request->validate([
             'q' => ['nullable', 'string'],
+            'tag' => ['nullable', 'integer', 'exists:tags,id'],
         ]);
         $keyword = $validated['q'] ?? '';
         $pattern = '%' . addcslashes($keyword, '\\%_') . '%';
@@ -21,19 +22,29 @@ class CourseController extends Controller
             'timetableEntries' => function ($query) use ($request) {
                 $query->where('user_id', $request->user()->id);
             },
+            'tags',
         ])
+        ->withCount('favoritedBy')
+        
         ->when($keyword !== '', function ($query) use ($pattern) {
             $query->where(function ($query) use ($pattern) {
                 $query->where('name', 'like', $pattern)
                     ->orWhere('teacher', 'like', $pattern);
             });
         })
+        ->when(isset($validated['tag']), function ($query) use ($validated) {
+            $query->whereHas('tags', function ($query) use ($validated) {
+                $query->where('tags.id', $validated['tag']);
+            });
+        })
         ->orderBy('day')
             ->orderBy('period')
             ->get();
+            $favoriteIds = $request->user()->favoritedCourses()->pluck('courses.id');
 
         return view('courses.index', [
             'courses' => $courses,
+            'favoriteIds' => $favoriteIds,
         ]);
     }
 
@@ -43,6 +54,8 @@ class CourseController extends Controller
             ->with('user')
             ->latest()
             ->get();
+
+        $course -> load('tags','students');
 
         return view('courses.show', [
             'course' => $course,
@@ -75,5 +88,17 @@ class CourseController extends Controller
         $review->delete();
 
         return redirect('/courses/' . $courseId);
+    }
+
+    public function favorite(Request $request, Course $course)
+    {
+        $request->user()->favoritedCourses()->syncWithoutDetaching([$course->id]);
+        return back();
+    }
+
+    public function unfavorite(Request $request, Course $course)
+    {
+        $request->user()->favoritedCourses()->detach($course->id);
+        return back();
     }
 }

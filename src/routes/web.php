@@ -22,6 +22,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/courses/{course}', [CourseController::class, 'show']);
     Route::post('/courses/{course}/reviews', [CourseController::class, 'storeReview']);
     Route::delete('/reviews/{review}', [CourseController::class, 'destroyReview']);
+    Route::post('/courses/{course}/favorite', [CourseController::class, 'favorite']);
+    Route::delete('/courses/{course}/favorite', [CourseController::class, 'unfavorite']);
     Route::post('/logout', [AuthController::class, 'logout']);
 });
 Route::get('/register', [AuthController::class, 'showRegister']);
