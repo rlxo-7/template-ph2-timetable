@@ -55,14 +55,15 @@
     </form>
 @endif
 <p>気になる：{{ $course->favorited_by_count }}人</p>
+<p>受講者：{{ $course->students_count }} / {{ $course->capacity }}人</p>
 
             @if ($course->timetableEntries->isNotEmpty())
-                <p>登録済み</p>
-            @else
+                <p>{{ $course->timetableEntries->first()->statusLabel() }}</p>
+            @elseif (! auth()->user()->is_admin)
                 <form action="{{ url('/entries') }}" method="POST">
                     @csrf
                     <input type="hidden" name="course_id" value="{{ $course->id }}">
-                    <button type="submit">登録する</button>
+                    <button type="submit">申請する</button>
                 </form>
             @endif
         </section>

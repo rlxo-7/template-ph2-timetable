@@ -26,7 +26,9 @@ class Course extends Model
 
     public function students(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'timetable_entries', 'course_id', 'user_id');
+        // 承認済みの学生だけを受講者として扱う（申請中・却下は含めない）
+        return $this->belongsToMany(User::class, 'timetable_entries', 'course_id', 'user_id')
+            ->wherePivot('status', 'approved');
     }
 
     public function favoritedBy(): BelongsToMany

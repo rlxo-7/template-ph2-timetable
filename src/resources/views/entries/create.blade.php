@@ -10,7 +10,7 @@
 	<header class="bg-[#1f3a5f] text-white">
 		<div class="mx-auto max-w-3xl px-4 py-4">
 			<p class="text-xs tracking-widest text-blue-100">POSSE大学 学務ポータル</p>
-			<h1 class="mt-1 text-xl font-bold">授業を登録する</h1>
+			<h1 class="mt-1 text-xl font-bold">授業を申請する</h1>
 		</div>
 	</header>
 
@@ -48,7 +48,7 @@
             </select>
         </div>
 
-			<button type="submit" class="rounded-lg bg-[#1f3a5f] px-4 py-2 font-medium text-white hover:bg-slate-700">登録する</button>
+			<button type="submit" class="rounded-lg bg-[#1f3a5f] px-4 py-2 font-medium text-white hover:bg-slate-700">申請する</button>
 		</form>
 	</main>
 
