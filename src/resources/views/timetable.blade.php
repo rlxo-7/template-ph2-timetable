@@ -14,6 +14,9 @@
 
         @can('decide-enrollments')
             <a href="{{ url('/admin/entries') }}" class="rounded-lg bg-[#1f3a5f] px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">履修の承認</a>
+        @else
+            {{-- 単位の確認は学生のためのもの（教務課は申請できないので出さない） --}}
+            <a href="{{ url('/credits') }}" class="rounded-lg bg-[#1f3a5f] px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">単位を確かめる</a>
         @endcan
 
         <form action="{{ url('/logout') }}" method="POST">
