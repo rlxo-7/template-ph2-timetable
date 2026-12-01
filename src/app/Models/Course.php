@@ -40,4 +40,20 @@ class Course extends Model
     {
         return $this->belongsToMany(User::class, 'favorites');
     }
+
+    public function materials(): HasMany
+    {
+        return $this->hasMany(Material::class);
+    }
+
+    // この授業の資料を見られる人か（教務課か、この授業の履修が承認済みの学生）
+    // 一覧（授業ページ）とダウンロード（MaterialPolicy）の両方でこの判定を使う
+    public function isMaterialOpenTo(User $user): bool
+    {
+        if ($user->is_admin) {
+            return true;
+        }
+
+        return $this->students()->where('users.id', $user->id)->exists();
+    }
 }

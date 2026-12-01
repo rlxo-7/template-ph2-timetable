@@ -48,7 +48,7 @@ class CourseController extends Controller
         ]);
     }
 
-    public function show(Course $course)
+    public function show(Request $request, Course $course)
     {
         $reviews = $course->reviews()
             ->with('user')
@@ -63,10 +63,18 @@ class CourseController extends Controller
             ->orderByDesc('id')
             ->get();
 
+        // 資料は、教務課と承認済みの学生にだけ渡す（それ以外の人には資料名も見せない）
+        $canSeeMaterials = $course->isMaterialOpenTo($request->user());
+        $materials = $canSeeMaterials
+            ? $course->materials()->orderBy('created_at')->orderBy('id')->get()
+            : collect();
+
         return view('courses.show', [
             'course' => $course,
             'reviews' => $reviews,
             'announcements' => $announcements,
+            'canSeeMaterials' => $canSeeMaterials,
+            'materials' => $materials,
         ]);
     }
 
