@@ -17,6 +17,45 @@
         <dd>{{ $course->room }}</dd>
     </dl>
 
+    @if (session('status'))
+        <p role="status">{{ session('status') }}</p>
+    @endif
+
+    <h2>お知らせ</h2>
+    @forelse ($announcements as $announcement)
+        <article>
+            <h3>{{ $announcement->title }}</h3>
+            {{-- エスケープしたまま、改行だけを表示する --}}
+            <p style="white-space: pre-wrap;">{{ $announcement->body }}</p>
+            <p><small>{{ $announcement->created_at->format('Y/m/d H:i') }}</small></p>
+        </article>
+    @empty
+        <p>お知らせはありません。</p>
+    @endforelse
+
+    @can('decide-enrollments')
+        <h3>お知らせを出す（教務課）</h3>
+        <p>送信先：この授業の承認済みの学生 {{ $course->students->count() }}人</p>
+        @if ($errors->has('announcement_title') || $errors->has('announcement_body'))
+            <div role="alert">
+                <p>{{ $errors->first('announcement_title') }}</p>
+                <p>{{ $errors->first('announcement_body') }}</p>
+            </div>
+        @endif
+        <form action="{{ url('/courses/' . $course->id . '/announcements') }}" method="POST">
+            @csrf
+            <p>
+                <label for="announcement_title">タイトル（{{ \App\Models\Announcement::TITLE_MAX }}文字以内）</label><br>
+                <input type="text" id="announcement_title" name="announcement_title" maxlength="{{ \App\Models\Announcement::TITLE_MAX }}" value="{{ old('announcement_title') }}">
+            </p>
+            <p>
+                <label for="announcement_body">本文（{{ \App\Models\Announcement::BODY_MAX }}文字以内）</label><br>
+                <textarea id="announcement_body" name="announcement_body" rows="5" maxlength="{{ \App\Models\Announcement::BODY_MAX }}">{{ old('announcement_body') }}</textarea>
+            </p>
+            <button type="submit">お知らせを出して、メールを送る</button>
+        </form>
+    @endcan
+
     <h2>タグ</h2>
     <ul>
         @foreach ($course->tags as $tag)

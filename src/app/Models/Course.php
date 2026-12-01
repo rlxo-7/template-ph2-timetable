@@ -31,6 +31,11 @@ class Course extends Model
             ->wherePivot('status', 'approved');
     }
 
+    public function announcements(): HasMany
+    {
+        return $this->hasMany(Announcement::class);
+    }
+
     public function favoritedBy(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'favorites');

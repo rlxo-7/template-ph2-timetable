@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EntryApprovalController;
+use App\Http\Controllers\AnnouncementController;
 
 
 Route::get('/', function () {
@@ -30,6 +31,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/entries', [EntryApprovalController::class, 'index']);
         Route::post('/admin/entries/{entry}/approve', [EntryApprovalController::class, 'approve']);
         Route::post('/admin/entries/{entry}/reject', [EntryApprovalController::class, 'reject']);
+        Route::post('/courses/{course}/announcements', [AnnouncementController::class, 'store']);
     });
 });
 Route::get('/register', [AuthController::class, 'showRegister']);

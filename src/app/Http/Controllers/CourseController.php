@@ -57,9 +57,16 @@ class CourseController extends Controller
 
         $course -> load('tags','students');
 
+        // この授業のお知らせ（新しい順）
+        $announcements = $course->announcements()
+            ->latest()
+            ->orderByDesc('id')
+            ->get();
+
         return view('courses.show', [
             'course' => $course,
             'reviews' => $reviews,
+            'announcements' => $announcements,
         ]);
     }
 
