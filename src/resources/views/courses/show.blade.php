@@ -26,7 +26,7 @@
 
 
     <h2>受講生</h2>
-    <p>受講者数: {{ $course->students->count() }}人</p>
+    <p>受講者数: {{ $course->students->count() }} / {{ $course->capacity }}人</p>
     <ul>
         @foreach ($course->students as $student)
             <li>{{ $student->name }}</li>

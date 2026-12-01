@@ -12,11 +12,23 @@
     <div class="mb-4 flex justify-end p-4 gap-2">
         <a href="{{ url('/courses') }}" class="rounded-lg bg-[#1f3a5f] px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">授業一覧に戻る</a>
 
+        @can('decide-enrollments')
+            <a href="{{ url('/admin/entries') }}" class="rounded-lg bg-[#1f3a5f] px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">履修の承認</a>
+        @endcan
+
         <form action="{{ url('/logout') }}" method="POST">
             @csrf
             <button type="submit" class="rounded-lg bg-slate-600 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">ログアウト</button>
         </form>
     </div>
+
+    @if ($errors->any())
+        <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+            @foreach ($errors->all() as $error)
+                <p>{{ $error }}</p>
+            @endforeach
+        </div>
+    @endif
 
     <div class="grid gap-6 md:grid-cols-2">
     <section class="min-w-0 bg-white border border-slate-200 rounded-lg">
@@ -32,6 +44,7 @@
                 <th class="px-4 py-2 font-medium whitespace-nowrap">担当教員</th>
                 <th class="px-4 py-2 font-medium whitespace-nowrap">教室</th>
                 <th class="px-4 py-2 font-medium whitespace-nowrap">受講者数</th>
+                <th class="px-4 py-2 font-medium whitespace-nowrap">状態</th>
                 <th class="px-4 py-2 font-medium whitespace-nowrap">操作</th>
                 </tr>
             </thead>
@@ -39,7 +52,7 @@
                 @foreach ($entries as $entry)
                 <tr class="border-t border-slate-200">
                 <td class="px-4 py-2 whitespace-nowrap">
-                {{ $entry->course->day }} / {{ $entry->course->period }}
+                {{ ['月', '火', '水', '木', '金'][$entry->course->day - 1] }}曜 {{ $entry->course->period }}限
                 </td>
                 <td class="px-4 py-2 whitespace-nowrap">
                 {{ $entry->course->name }}
@@ -51,14 +64,19 @@
                 {{ $entry->course->room }}
                 </td>
                 <td class="px-4 py-2 whitespace-nowrap"> 
-                {{ $entry->course->students_count }}人
-                </td>  
+                {{ $entry->course->students_count }} / {{ $entry->course->capacity }}人
+                </td>
                 <td class="px-4 py-2 whitespace-nowrap">
+                {{ $entry->statusLabel() }}
+                </td>
+                <td class="px-4 py-2 whitespace-nowrap">
+                    @if ($entry->status === 'pending')
                     <form action="{{ url('/entries/' . $entry->id) }}" method="POST">
                         @csrf
                         @method('DELETE')
-                        <button type="submit">削除</button>
+                        <button type="submit">取り消す</button>
                     </form>
+                    @endif
                 </td>
                 </tr>
                 @endforeach        

@@ -47,6 +47,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_admin' => 'boolean',
         ];
     }
     public function entries(): HasMany
@@ -61,7 +62,9 @@ class User extends Authenticatable
 
     public function courses(): BelongsToMany
     {
-        return $this->belongsToMany(Course::class, 'timetable_entries', 'user_id', 'course_id');
+        // 承認済みの授業だけを履修している授業として扱う（申請中・却下は含めない）
+        return $this->belongsToMany(Course::class, 'timetable_entries', 'user_id', 'course_id')
+            ->wherePivot('status', 'approved');
     }
 
     public function favoritedCourses(): BelongsToMany

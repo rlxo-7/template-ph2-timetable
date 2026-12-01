@@ -24,7 +24,7 @@ class CourseController extends Controller
             },
             'tags',
         ])
-        ->withCount('favoritedBy')
+        ->withCount(['favoritedBy', 'students'])
         
         ->when($keyword !== '', function ($query) use ($pattern) {
             $query->where(function ($query) use ($pattern) {

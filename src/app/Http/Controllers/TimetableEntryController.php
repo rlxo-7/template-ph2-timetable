@@ -27,7 +27,7 @@ public function index(Request $request)
             ->values();
 			$requiredClasses = collect();
 
-            return view('entries.index', [
+            return view('timetable', [
                 'entries' => $entries,
                 'requiredClasses' => $requiredClasses,
             ]);
@@ -55,7 +55,32 @@ public function index(Request $request)
 
 		$course = Course::findOrFail($validated['course_id']);
 
+    // 教務課は申請を決める側なので、自分では申請できない（自分の申請を自分で承認できないようにする）
+    if ($request->user()->is_admin) {
+        return back()
+            ->withInput()
+            ->withErrors([
+                'course_id' => '教務課のアカウントでは履修の申請はできません。',
+            ]);
+    }
+
+    // 却下された授業には、もう一度申請できない（却下の行は残すので、UNIQUE 制約のエラー画面になる前に止める）
+    $wasRejected = $request->user()->entries()
+        ->where('course_id', $course->id)
+        ->where('status', 'rejected')
+        ->exists();
+
+    if ($wasRejected) {
+        return back()
+            ->withInput()
+            ->withErrors([
+                'course_id' => 'この授業は却下されたため、もう一度申請できません。',
+            ]);
+    }
+
+    // 却下された授業は時間割に入らないので、重なりの判定から外す
     $hasConflict = $request->user()->entries()
+        ->where('status', '!=', 'rejected')
         ->whereHas('course', function ($query) use ($course) {
         $query->where('day', $course->day)
             ->where('period', $course->period);
@@ -81,6 +106,14 @@ public function index(Request $request)
     {
         $entry = TimetableEntry::findOrFail($id);
         Gate::authorize('delete', $entry);
+
+        // 取り消せるのは申請中だけ（承認・却下が決まった後は取り消せない）
+        if ($entry->status !== 'pending') {
+            return back()->withErrors([
+                'entry' => '申請中の授業だけ取り消せます。',
+            ]);
+        }
+
         $entry->delete();
 
         return redirect('/entries');
