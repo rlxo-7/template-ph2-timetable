@@ -14,8 +14,13 @@
     <p role="alert">{{ $errors->first('q') }}</p>
     @endif
 
+    @if ($errors->has('tag'))
+    <p role="alert">{{ $errors->first('tag') }}</p>
+    @endif
+
     <form action="{{ url('/courses') }}" method="GET">
     <input type="search" name="q" value="{{ request('q') }}">
+    <input type="hidden" name="tag" value="{{ request('tag') }}">
     <button type="submit">検索</button>
     </form>
 
@@ -28,6 +33,28 @@
                     {{ $course->name }}（{{ $course->teacher }}）
                 </a>
             </p>
+
+            @if ($course->tags->isNotEmpty())
+            <p>
+                    @foreach ($course->tags as $tag)
+                        <a href="{{ url('/courses') . '?' . http_build_query(['tag' => $tag->id, 'q' => request('q')]) }}">{{ $tag->name }}</a>
+                    @endforeach
+                </p>
+            @endif
+
+            @if ($favoriteIds->contains($course->id))
+            <form action="{{ url('/courses/' . $course->id . '/favorite') }}" method="POST">
+            @csrf
+            @method('DELETE')
+            <button type="submit">★</button>
+            </form>
+            @else
+    <form action="{{ url('/courses/' . $course->id . '/favorite') }}" method="POST">
+        @csrf
+        <button type="submit">☆</button>
+    </form>
+@endif
+<p>気になる：{{ $course->favorited_by_count }}人</p>
 
             @if ($course->timetableEntries->isNotEmpty())
                 <p>登録済み</p>

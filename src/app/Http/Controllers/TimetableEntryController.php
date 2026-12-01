@@ -11,9 +11,13 @@ class TimetableEntryController extends Controller
 {
 public function index(Request $request)
     {
+
+
         $entries = $request->user()->entries()
-            ->with('course')
-            ->get()
+                ->with(['course' => function ($query) {
+                $query->withCount('students');
+                }])            
+                ->get()
             ->sortBy(function (TimetableEntry $entry) {
                 return [
                     $entry->course->day,
@@ -23,11 +27,12 @@ public function index(Request $request)
             ->values();
 			$requiredClasses = collect();
 
-        return view('timetable', [
-            'entries' => $entries,
-			'requiredClasses' => $requiredClasses,
-        ]);
+            return view('entries.index', [
+                'entries' => $entries,
+                'requiredClasses' => $requiredClasses,
+            ]);
     }
+
 	public function create()
 	{
 		$courses = Course::orderBy('day')

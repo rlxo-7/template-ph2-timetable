@@ -31,6 +31,7 @@
                 <th class="px-4 py-2 font-medium whitespace-nowrap">授業名</th>
                 <th class="px-4 py-2 font-medium whitespace-nowrap">担当教員</th>
                 <th class="px-4 py-2 font-medium whitespace-nowrap">教室</th>
+                <th class="px-4 py-2 font-medium whitespace-nowrap">受講者数</th>
                 <th class="px-4 py-2 font-medium whitespace-nowrap">操作</th>
                 </tr>
             </thead>
@@ -49,6 +50,9 @@
                 <td class="px-4 py-2 whitespace-nowrap">
                 {{ $entry->course->room }}
                 </td>
+                <td class="px-4 py-2 whitespace-nowrap"> 
+                {{ $entry->course->students_count }}人
+                </td>  
                 <td class="px-4 py-2 whitespace-nowrap">
                     <form action="{{ url('/entries/' . $entry->id) }}" method="POST">
                         @csrf
